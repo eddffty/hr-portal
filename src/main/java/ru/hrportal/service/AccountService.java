@@ -23,14 +23,21 @@ public class AccountService {
     boolean valid = passwords.matches(password, candidate.salt(), candidate.passwordHash());
     if (user == null || !valid || !user.active())
       throw new DomainException(HttpStatus.UNAUTHORIZED, "Неверный логин или пароль");
-    return user.profile();
+    return profile(user.profile().login());
   }
 
   public UserProfile profile(String login) {
-    return users
-        .find(login)
-        .orElseThrow(() -> new DomainException(HttpStatus.UNAUTHORIZED, "Войдите в систему"))
-        .profile();
+    UserProfile profile =
+        users
+            .find(login)
+            .orElseThrow(() -> new DomainException(HttpStatus.UNAUTHORIZED, "Войдите в систему"))
+            .profile();
+    return profile.role() == Role.EMPLOYEE
+        ? rating().stream()
+            .filter(p -> p.login().equals(login))
+            .findFirst()
+            .orElse(profile.withRank(0))
+        : profile;
   }
 
   public List<UserProfile> all() {
@@ -44,9 +51,16 @@ public class AccountService {
   }
 
   public List<UserProfile> rating() {
-    return all().stream()
-        .filter(p -> p.role() == Role.EMPLOYEE)
-        .sorted(Comparator.comparingDouble(UserProfile::score).reversed())
+    List<UserProfile> sorted =
+        all().stream()
+            .filter(p -> p.role() == Role.EMPLOYEE)
+            .sorted(
+                Comparator.comparingDouble(UserProfile::score)
+                    .reversed()
+                    .thenComparing(UserProfile::login))
+            .toList();
+    return java.util.stream.IntStream.range(0, sorted.size())
+        .mapToObj(i -> sorted.get(i).withRank(i + 1))
         .toList();
   }
 }

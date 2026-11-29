@@ -12,13 +12,15 @@ let loadSequence = 0;
 
 async function refresh(force = false) {
     const generation = store.generation, sequence = ++loadSequence;
-    const [data, approvals, availability, staff] = await Promise.all([api('/state' + (store.week ? '?week=' + store.week : '')), store.profile?.manager ? api('/manager/requests') : Promise.resolve([]), api('/availability' + (store.profile?.role !== 'EMPLOYEE' ? '?user=' + encodeURIComponent(store.avUser || store.data?.employees?.[0]?.login || 'ivanov') : '')), store.profile?.role !== 'EMPLOYEE' ? api('/staff') : Promise.resolve([])]);
+    const [data, approvals, availability, staff, profile, rating] = await Promise.all([api('/state' + (store.week ? '?week=' + store.week : '')), store.profile?.manager ? api('/manager/requests') : Promise.resolve([]), api('/availability' + (store.profile?.role !== 'EMPLOYEE' ? '?user=' + encodeURIComponent(store.avUser || store.data?.employees?.[0]?.login || 'ivanov') : '')), store.profile?.role !== 'EMPLOYEE' ? api('/staff') : Promise.resolve([]), api('/profile'), api('/rating')]);
     if (generation !== store.generation || sequence !== loadSequence) return;
     store.data = data;
     store.week = data.weekStart;
     store.approvals = approvals;
     store.availability = availability;
     store.staff = staff;
+    store.profile = profile;
+    store.rating = rating;
     if (force || (!document.getElementById('modal').open && !store.selected.size && !store.avSelected.size && !store.planning && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName))) render();
 }
 
@@ -338,10 +340,16 @@ document.addEventListener('submit', async event => {
         store.plan[form.dataset.id] = data.get('owner') || null;
         closeDialog();
         render();
-    } else if (form.id === 'staff-form') await mutate('/staff', form.dataset.new === 'true' ? 'POST' : 'PUT', {
-        ...Object.fromEntries(data),
-        active: data.has('active')
-    });
+    } else if (form.id === 'staff-form') {
+        const employee = {...Object.fromEntries(data), active: data.has('active')};
+        delete employee.score;
+        delete employee.achievement;
+        if (form.dataset.new === 'true') await mutate('/staff', 'POST', employee);
+        else await mutate('/staff/edit', 'PUT', {
+            employee,
+            recognition: data.has('score') ? {score: Number(data.get('score')), achievement: data.get('achievement')} : null
+        });
+    }
     else if (form.id === 'rejection-form') await mutate('/manager/requests/' + form.dataset.id, 'POST', {
         accept: false,
         reason: data.get('reason')

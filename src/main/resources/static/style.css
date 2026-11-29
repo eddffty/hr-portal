@@ -1046,3 +1046,184 @@ nav {
 .planning-mode .schedule-context {
     display: none
 }
+/* Hover navigation overlays content, keeping the calendar in the same position. */
+.sidebar-collapsed aside.portal-sidebar {
+    width: 80px;
+    padding: 22px 12px 12px;
+    z-index: 20;
+    overflow: hidden;
+    transition: width .22s ease, box-shadow .22s ease;
+}
+.sidebar-collapsed aside.portal-sidebar:is(:hover, :has(button:focus-visible)) {
+    width: 260px;
+    box-shadow: 12px 0 30px #080d1126;
+}
+.sidebar-collapsed .portal-sidebar .brand {
+    flex: 0 0 auto;
+    padding: 0 0 24px;
+    width: 56px;
+    text-align: center;
+}
+.portal-sidebar nav {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    align-content: start;
+    gap: 5px;
+    scrollbar-width: thin;
+}
+.sidebar-collapsed .portal-sidebar nav button {
+    display: flex;
+    justify-content: flex-start;
+    width: 236px;
+    min-height: 44px;
+    padding: 10px 16px;
+    gap: 16px;
+    white-space: nowrap;
+}
+.portal-sidebar .nav-icon { width: 24px; height: 24px; object-fit: contain; }
+.sidebar-collapsed .portal-sidebar nav .label,
+.portal-sidebar .sidebar-account-text {
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .16s ease, visibility .16s ease;
+}
+.sidebar-collapsed .portal-sidebar:is(:hover, :has(button:focus-visible)) nav .label,
+.portal-sidebar:is(:hover, :has(button:focus-visible)) .sidebar-account-text {
+    opacity: 1;
+    visibility: visible;
+}
+aside.portal-sidebar footer.sidebar-account {
+    display: grid;
+    flex: 0 0 auto;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 12px 0 0;
+    border-top: 1px solid #ffffff24;
+}
+.portal-sidebar .sidebar-profile,
+.portal-sidebar .sidebar-logout {
+    display: flex;
+    align-items: center;
+    width: 236px;
+    border: 0;
+    background: transparent;
+    color: #dce5ec;
+    text-align: left;
+    gap: 12px;
+    border-radius: 9px;
+}
+.portal-sidebar .sidebar-profile { padding: 8px; }
+.portal-sidebar .sidebar-logout { padding: 10px 17px; gap: 21px; }
+.portal-sidebar .sidebar-profile:hover,
+.portal-sidebar .sidebar-logout:hover { background: #ffffff14; }
+.portal-sidebar button:focus-visible { outline: 2px solid #9cc9ed; outline-offset: -3px; }
+.sidebar-avatar {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 12px;
+    background: #304c62;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 650;
+}
+.sidebar-account-text { min-width: 0; }
+.sidebar-account-text strong { display: block; font-size: 13px; color: #f3f6f8; }
+.sidebar-account-text small {
+    display: block;
+    max-width: 165px;
+    margin-top: 4px;
+    font-size: 11px;
+    color: #aebdca;
+    white-space: normal;
+}
+.sidebar-logout svg { flex: 0 0 22px; }
+
+/* Compact page chrome and calendar controls; keep readable rows and natural scrolling. */
+.sidebar-collapsed main { margin-left: 80px; padding: 0 24px 20px; }
+main > header { height: auto; min-height: 0; padding-top: 10px; margin-bottom: 6px; line-height: 18px; border-bottom: 0; }
+main > header .header-path { font-size: 12px; }
+main > .heading { margin-bottom: 12px; gap: 12px; }
+main > .heading h1 { margin: 0 0 3px; line-height: 1.2; }
+main > .heading p { margin: 0; font-size: 13px; }
+main > .heading .toolbar { margin-bottom: 0; }
+.calendar-page .panel { padding: 16px; margin-top: 12px; }
+.calendar-page .toolbar { gap: 8px; margin-bottom: 10px; }
+.calendar-page .toolbar button { padding: 8px 12px; }
+.calendar-page .stats { gap: 12px; margin: 10px 0; }
+.calendar-page .stats .stat {
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.calendar-page .stats .stat strong { margin: 0; font-size: 21px; white-space: nowrap; }
+.calendar-page .schedule-layout { grid-template-columns: 185px minmax(0, 1fr); gap: 20px; }
+.calendar-page .schedule-filters { gap: 10px; }
+.calendar-page .schedule-filters .stat { padding: 14px; }
+.calendar-page .schedule-filters .stat strong { font-size: 25px; margin-top: 6px; }
+.calendar-page .schedule-filters p { margin: 4px 0; font-size: 12px; }
+.calendar-page .schedule-context,
+.calendar-page .schedule-legend { margin: 6px 0; font-size: 12px; }
+.calendar-page th { padding: 8px 6px; }
+.calendar-page th small { margin-top: 3px; }
+.calendar-page td { padding: 5px 6px; }
+.calendar-page .slot { min-height: 32px; padding: 6px 4px; }
+.calendar-page .sync-note { margin: 10px 0 0; font-size: 11px; }
+@media (min-width: 1001px) {
+    .calendar-page tbody td { height: clamp(38px, calc((100dvh - 350px) / 8), 54px); }
+}
+@media (max-width: 1000px) {
+    .calendar-page .schedule-layout { grid-template-columns: minmax(0, 1fr); }
+    .calendar-page .schedule-filters { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .calendar-page .schedule-filters .stat { flex-basis: auto; padding: 8px 12px; }
+    .calendar-page .schedule-filters .stat strong { display: inline; margin: 0 0 0 10px; font-size: 18px; }
+}
+@media (max-width: 600px) {
+    .sidebar-collapsed main { padding-left: 12px; padding-right: 12px; }
+    .calendar-page .stats { flex-wrap: wrap; }
+    .calendar-page .stats .stat { flex-basis: 100%; }
+    .calendar-page .panel { padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-collapsed aside.portal-sidebar,
+    .sidebar-collapsed .portal-sidebar nav .label,
+    .portal-sidebar .sidebar-account-text { transition: none; }
+}
+.sidebar-collapsed .portal-sidebar .sidebar-account > button { display: flex; }
+
+/* Spacious calendar on desktop displays, with a tight breadcrumb/title group. */
+@media (min-width: 1200px) and (min-height: 850px) {
+    main > .heading h1 { font-size: 28px; }
+    main > .heading p { font-size: 14px; }
+    .calendar-page .panel { padding: 22px; }
+    .calendar-page .toolbar { margin-bottom: 14px; gap: 10px; }
+    .calendar-page .toolbar button { padding: 10px 16px; }
+    .calendar-page .schedule-layout { grid-template-columns: 210px minmax(0, 1fr); gap: 26px; }
+    .calendar-page .schedule-filters { gap: 14px; }
+    .calendar-page .schedule-filters .stat { padding: 20px; }
+    .calendar-page .schedule-filters .stat strong { font-size: 28px; }
+    .calendar-page .stats .stat { padding: 14px 20px; }
+    .calendar-page .stats .stat strong { font-size: 25px; }
+    .calendar-page th { padding: 12px 9px; font-size: 14px; }
+    .calendar-page th small { margin-top: 5px; }
+    .calendar-page td { padding: 8px 9px; }
+    .calendar-page tbody td { height: clamp(50px, calc((100dvh - 360px) / 8), 78px); }
+    .calendar-page .slot { min-height: 42px; padding: 10px 7px; font-size: 13px; }
+}
+
+button.employee-name { padding: 3px 0; border: 0; background: transparent; font-weight: 650; color: #304c62; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+button.employee-name:hover { color: #0871b5; }
+button.employee-name:focus-visible { outline: 2px solid #0871b5; outline-offset: 3px; }
+#recognition-form .achievements { margin-bottom: 20px; gap: 8px; }
+#recognition-form label { display: block; margin-top: 16px; }
+
+.recognition-fields { margin: 16px 0; padding: 16px; border: 1px solid #dce3ea; border-radius: 10px; }
+.recognition-fields legend { padding: 0 6px; font-weight: 650; }
+.recognition-fields .achievements { margin: 4px 0 16px; gap: 8px; }
